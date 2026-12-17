@@ -80,6 +80,11 @@ export const authors = {
     name: 'Sherry',
     github: 'potatowagon',
   },
+  dmitryvinn: {
+    name: 'Dmitry',
+    github: 'dmitryvinn-fb',
+    role: 'Developer Advocacy',
+  },
 } as const satisfies Record<string, AuthorProfile>;
 
 // The size for a reader of `avatar` that asks for none. The byline asks for
