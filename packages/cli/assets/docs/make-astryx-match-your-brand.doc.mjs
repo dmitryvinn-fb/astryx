@@ -23,7 +23,7 @@ export const docs = {
       content: [
         {
           type: 'prose',
-          text: 'Let’s say a designer asks you to round the corners of the Save button on a billing form. Should Reset have the same corners? What about the buttons on the profile page?',
+          text: 'Let’s say a designer asks you to round the corners of the **Save** button on a billing form. Should **Reset** have the same corners? What about the buttons on the profile page?',
         },
         {
           type: 'prose',
@@ -31,11 +31,11 @@ export const docs = {
         },
         {
           type: 'prose',
-          text: 'Here we have a billing form that uses Neutral, a built-in Astryx theme. Reset and Save have the same height and corner radius. Use the sun or moon button to see how Save stands out in both light and dark mode.',
+          text: 'Here we have a billing form that uses **Neutral**, a built-in Astryx theme. **Reset** and **Save** have the same height and corner radius. Use the sun or moon button to see how **Save** stands out in both light and dark mode.',
         },
         {
           type: 'prose',
-          text: 'In light mode, Save is nearly black against a white card. In dark mode, it’s white against a dark card. In both modes, the stronger contrast draws your eye to the primary action.',
+          text: 'In light mode, **Save** is nearly black against a white card. In dark mode, it’s white against a dark card. In both modes, the stronger contrast draws your eye to the primary action.',
         },
       ],
     },
@@ -45,11 +45,11 @@ export const docs = {
       content: [
         {
           type: 'prose',
-          text: 'For this illustration, we built three custom themes on top of Neutral: Editorial Ink (Ink), Soft Studio (Studio) and Ops Console (Ops).',
+          text: 'For this illustration, we built three custom themes on top of Neutral: Editorial Ink (**Ink**), Soft Studio (**Studio**) and Ops Console (**Ops**).',
         },
         {
           type: 'prose',
-          text: 'Here, all three use Neutral’s colors. Ink pairs a serif heading with square buttons. Studio rounds the buttons into pills. Ops uses a monospace heading and less padding inside the card.',
+          text: 'Here, all three use Neutral’s colors. **Ink** pairs a serif heading with square buttons. **Studio** rounds the buttons into pills. **Ops** uses a monospace heading and less padding inside the card.',
         },
         {
           type: 'prose',
@@ -88,7 +88,7 @@ export const roundButtonsTheme = defineTheme({
         },
         {
           type: 'prose',
-          text: 'Choose Studio and select Show color values. Use the sun or moon button to switch between light and dark mode. Compare the Button and Label swatches.',
+          text: 'Choose **Studio** and select **Show color values**. Use the sun or moon button to switch between light and dark mode. Compare the **Button** and **Label** swatches.',
         },
         {
           type: 'prose',
@@ -127,11 +127,11 @@ export const studioAccentTheme = defineTheme({
       content: [
         {
           type: 'prose',
-          text: 'Soft Studio gives Reset and Save the same pill shape, but only Save gets the violet fill. The Email receipts switch uses that same violet when it’s on.',
+          text: 'Soft Studio gives **Reset** and **Save** the same pill shape, but only **Save** gets the violet fill. The **Email receipts** switch uses that same violet when it’s on.',
         },
         {
           type: 'prose',
-          text: 'Change theme to Ops. The Save button and the Email receipts switch change from violet to teal, while Reset stays muted.',
+          text: 'Change theme to **Ops**. The **Save** button and the **Email receipts** switch change from violet to teal, while **Reset** stays muted.',
         },
         {
           type: 'prose',
@@ -156,7 +156,7 @@ export function BrandedSection({children}: {children: ReactNode}) {
         },
         {
           type: 'prose',
-          text: 'Try your own accent color in [Soft Studio](#use-it-in-your-app). In both light and dark mode, does Save stand out from Reset? Can you read the Save label and tell when Email receipts is on?',
+          text: 'Try your own accent color in [Soft Studio](#use-it-in-your-app). In both light and dark mode, does **Save** stand out from **Reset**? Can you read the **Save** label and tell when **Email receipts** is on?',
         },
       ],
     },

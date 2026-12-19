@@ -81,6 +81,8 @@ export function renderInlineMarkdown(
     <Fragment key={i}>
       {token.type === 'code' ? (
         <InlineCode>{token.value}</InlineCode>
+      ) : token.type === 'strong' ? (
+        <strong>{token.value}</strong>
       ) : token.type === 'link' ? (
         renderLink(token, swatchXstyle)
       ) : token.type === 'swatch' ? (
