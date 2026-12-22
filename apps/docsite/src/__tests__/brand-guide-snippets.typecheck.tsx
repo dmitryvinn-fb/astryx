@@ -8,7 +8,7 @@
 
 import type {ReactNode} from 'react';
 import {Theme, defineTheme} from '@astryxdesign/core/theme';
-import {neutralTheme} from '@astryxdesign/theme-neutral/built';
+import {neutralTheme} from '@astryxdesign/theme-neutral';
 
 export const roundButtonsTheme = defineTheme({
   name: 'round-buttons',
@@ -63,9 +63,17 @@ const themes = {'soft-studio': softStudioTheme} as const;
 const defaultThemeSlug = 'soft-studio' as const;
 
 export function BrandedSection({children}: {children: ReactNode}) {
-  return <Theme theme={themes['soft-studio']}>{children}</Theme>;
+  return (
+    <Theme theme={themes['soft-studio']} mode="system">
+      {children}
+    </Theme>
+  );
 }
 
 export function App({children}: {children: ReactNode}) {
-  return <Theme theme={themes[defaultThemeSlug]}>{children}</Theme>;
+  return (
+    <Theme theme={themes[defaultThemeSlug]} mode="system">
+      {children}
+    </Theme>
+  );
 }

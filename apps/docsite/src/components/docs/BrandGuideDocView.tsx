@@ -8,6 +8,7 @@
  * @position Interactive view for /docs/make-astryx-match-your-brand.
  */
 
+import dynamic from 'next/dynamic';
 import {Fragment, type ReactNode} from 'react';
 import * as stylex from '@stylexjs/stylex';
 import {
@@ -16,15 +17,23 @@ import {
   spacingVars,
 } from '@astryxdesign/core/theme/tokens.stylex';
 import type {DocSection} from '../../generated/docsRegistry';
-import {
-  ColorExample,
-  NeutralExample,
-  ShapeExample,
-  ThemeExample,
-} from './brandGuide/BrandExamples';
 import {AnchorHeading} from './AnchorHeading';
 import {ContentBlockRenderer} from './ContentBlockRenderer';
 import {ReferenceDocView, type SectionOverrides} from './ReferenceDocView';
+
+// Keep the compiled theme family out of the other /docs/[topic] pages.
+const NeutralExample = dynamic(() =>
+  import('./brandGuide/BrandExamples').then(m => m.NeutralExample),
+);
+const ShapeExample = dynamic(() =>
+  import('./brandGuide/BrandExamples').then(m => m.ShapeExample),
+);
+const ColorExample = dynamic(() =>
+  import('./brandGuide/BrandExamples').then(m => m.ColorExample),
+);
+const ThemeExample = dynamic(() =>
+  import('./brandGuide/BrandExamples').then(m => m.ThemeExample),
+);
 
 const styles = stylex.create({
   frame: {

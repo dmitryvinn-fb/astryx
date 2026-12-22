@@ -2,8 +2,8 @@
 
 /**
  * @file docs-hydration.spec.ts
- * @input Production docsite docs pages whose guidance rows link component
- *   names, with hydration held then released
+ * @input Production docs pages with linked guidance and interactive themes,
+ *   with hydration held then released
  * @output Regression proof that each page hydrates its server HTML and does
  *   not render it again
  * @position Docsite browser tests; the Vitest suite reads server markup and
@@ -13,9 +13,12 @@
 import {expect, test} from '@playwright/test';
 import {expectTooltipsLive} from './liveTooltips';
 
+const BRAND_GUIDE = 'make-astryx-match-your-brand';
+
 for (const topic of [
   'elevation',
   'layout',
+  BRAND_GUIDE,
   'principles',
   'styling-libraries',
   'typography',
@@ -25,6 +28,9 @@ for (const topic of [
   }) => {
     const pageErrors: string[] = [];
     page.on('pageerror', error => pageErrors.push(error.message));
+    if (topic === BRAND_GUIDE) {
+      await page.emulateMedia({colorScheme: 'dark'});
+    }
     let resumeHydration = () => {};
     const hydration = new Promise<void>(resolve => {
       resumeHydration = resolve;
@@ -41,6 +47,16 @@ for (const topic of [
       const title = main.getByRole('heading', {level: 1});
       await expect(title).toBeVisible();
       const serverTitle = await title.elementHandle();
+      // The form can remount independently of the title. Its dark accent
+      // must already be visible before the theme picker can run.
+      const save = main
+        .locator('[data-astryx-theme="soft-studio"]')
+        .getByRole('button', {name: 'Save', exact: true});
+      const serverSave =
+        topic === BRAND_GUIDE ? await save.elementHandle() : null;
+      if (serverSave) {
+        await expect(save).toHaveCSS('background-color', 'rgb(155, 133, 255)');
+      }
 
       resumeHydration();
       // The article is live when its heading controls answer with their
@@ -56,6 +72,15 @@ for (const topic of [
         element => element.isConnected,
       );
       expect(isServerTitleInPage).toBe(true);
+      if (serverSave) {
+        await save.click();
+        await expect(
+          main.getByText('Changes saved in this example only.'),
+        ).toBeVisible();
+        expect(await serverSave.evaluate(element => element.isConnected)).toBe(
+          true,
+        );
+      }
       expect(pageErrors).toEqual([]);
     } finally {
       resumeHydration();

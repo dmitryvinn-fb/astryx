@@ -27,19 +27,22 @@ import {
   spacingVars,
 } from '@astryxdesign/core/theme/tokens.stylex';
 import {VStack} from '@astryxdesign/core/VStack';
-import {PlanSettingsCard} from './PlanSettingsCard';
+// The docsite already loads Neutral’s CSS. Only the guide needs the family.
+import {neutralTheme} from '@astryxdesign/theme-neutral/built';
+import {useThemeMode} from '../../../app/providers';
 import {
-  editorialInk,
-  neutralTheme,
-  opsConsole,
-  paletteEditorial,
-  paletteOps,
-  paletteStudio,
-  shapeEditorial,
-  shapeOps,
-  shapeStudio,
-  softStudio,
-} from './brands';
+  editorialInkTheme,
+  opsConsoleTheme,
+  paletteEditorialTheme,
+  paletteOpsTheme,
+  paletteStudioTheme,
+  shapeEditorialTheme,
+  shapeOpsTheme,
+  shapeStudioTheme,
+  softStudioTheme,
+} from '../../../themes/brandGuide/brand-guide';
+import '../../../themes/brandGuide/brand-guide.css';
+import {PlanSettingsCard} from './PlanSettingsCard';
 
 const styles = stylex.create({
   toolbar: {
@@ -82,10 +85,12 @@ function Example({
   showMode?: boolean;
   children: ReactNode;
 }) {
-  const {mode: siteMode} = useTheme();
+  const {mode: siteMode, themeMode} = useThemeMode();
   const [override, setOverride] = useState<'light' | 'dark' | null>(null);
-  const mode = override ?? siteMode;
-  const next = mode === 'dark' ? 'light' : 'dark';
+  // Keep system mode through hydration so CSS can follow a dark OS before JS.
+  const mode = override ?? themeMode;
+  const dark = (override ?? siteMode) === 'dark';
+  const next = dark ? 'light' : 'dark';
   const label = `Switch to ${next} mode`;
   return (
     <VStack width="100%" height="100%">
@@ -109,7 +114,7 @@ function Example({
                 size="sm"
                 variant="ghost"
                 isIconOnly
-                icon={mode === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+                icon={dark ? <Sun size={16} /> : <Moon size={16} />}
                 label={label}
                 tooltip={label}
                 onClick={() => setOverride(next)}
@@ -148,19 +153,19 @@ export function NeutralExample() {
 type Themes = Record<string, DefinedTheme>;
 
 const shapes: Themes = {
-  Ink: shapeEditorial,
-  Studio: shapeStudio,
-  Ops: shapeOps,
+  Ink: shapeEditorialTheme,
+  Studio: shapeStudioTheme,
+  Ops: shapeOpsTheme,
 };
 const palettes: Themes = {
-  Ink: paletteEditorial,
-  Studio: paletteStudio,
-  Ops: paletteOps,
+  Ink: paletteEditorialTheme,
+  Studio: paletteStudioTheme,
+  Ops: paletteOpsTheme,
 };
 const themes: Themes = {
-  Ink: editorialInk,
-  Studio: softStudio,
-  Ops: opsConsole,
+  Ink: editorialInkTheme,
+  Studio: softStudioTheme,
+  Ops: opsConsoleTheme,
 };
 
 function ThemePicker({
@@ -192,7 +197,7 @@ export function ShapeExample() {
       showMode={false}
       toolbar={
         <ThemePicker
-          label="Type and shape"
+          label="Fonts, shapes and spacing"
           options={shapes}
           value={shape}
           onChange={setShape}
