@@ -10,7 +10,6 @@
 
 import {useState, type ReactNode} from 'react';
 import * as stylex from '@stylexjs/stylex';
-import {Moon, Sun} from 'lucide-react';
 import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
 import {Heading} from '@astryxdesign/core/Heading';
@@ -42,6 +41,7 @@ import {
   softStudioTheme,
 } from '../../../themes/brandGuide/brand-guide';
 import '../../../themes/brandGuide/brand-guide.css';
+import {ThemeModeIcon} from '../../ThemeModeIcon';
 import {PlanSettingsCard} from './PlanSettingsCard';
 
 const styles = stylex.create({
@@ -91,7 +91,8 @@ function Example({
   const mode = override ?? themeMode;
   const dark = (override ?? siteMode) === 'dark';
   const next = dark ? 'light' : 'dark';
-  const label = `Switch to ${next} mode`;
+  const label =
+    mode === 'system' ? 'Switch color mode' : `Switch to ${next} mode`;
   return (
     <VStack width="100%" height="100%">
       {/* Keep the picker the same size when the example changes fonts. */}
@@ -114,7 +115,7 @@ function Example({
                 size="sm"
                 variant="ghost"
                 isIconOnly
-                icon={dark ? <Sun size={16} /> : <Moon size={16} />}
+                icon={<ThemeModeIcon mode={mode} size={16} />}
                 label={label}
                 tooltip={label}
                 onClick={() => setOverride(next)}

@@ -28,9 +28,6 @@ for (const topic of [
   }) => {
     const pageErrors: string[] = [];
     page.on('pageerror', error => pageErrors.push(error.message));
-    if (topic === BRAND_GUIDE) {
-      await page.emulateMedia({colorScheme: 'dark'});
-    }
     let resumeHydration = () => {};
     const hydration = new Promise<void>(resolve => {
       resumeHydration = resolve;
@@ -47,16 +44,6 @@ for (const topic of [
       const title = main.getByRole('heading', {level: 1});
       await expect(title).toBeVisible();
       const serverTitle = await title.elementHandle();
-      // The form can remount independently of the title. Its dark accent
-      // must already be visible before the theme picker can run.
-      const save = main
-        .locator('[data-astryx-theme="soft-studio"]')
-        .getByRole('button', {name: 'Save', exact: true});
-      const serverSave =
-        topic === BRAND_GUIDE ? await save.elementHandle() : null;
-      if (serverSave) {
-        await expect(save).toHaveCSS('background-color', 'rgb(155, 133, 255)');
-      }
 
       resumeHydration();
       // The article is live when its heading controls answer with their
@@ -72,18 +59,70 @@ for (const topic of [
         element => element.isConnected,
       );
       expect(isServerTitleInPage).toBe(true);
-      if (serverSave) {
-        await save.click();
-        await expect(
-          main.getByText('Changes saved in this example only.'),
-        ).toBeVisible();
-        expect(await serverSave.evaluate(element => element.isConnected)).toBe(
-          true,
-        );
-      }
       expect(pageErrors).toEqual([]);
     } finally {
       resumeHydration();
     }
   });
 }
+
+// Hold just the topic script. The header can respond while the guide still
+// shows server HTML, which is when an urgent context update can replace it.
+const TOPIC_SCRIPT = /\/docs\/(?:%5B|\[)topic(?:%5D|\])\/page-[^/?]+\.js/i;
+
+test('the brand guide keeps its forms when the site mode changes before hydration', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('console', message => {
+    if (
+      message.type() === 'error' &&
+      /hydrat|react\.dev\/errors\/418/i.test(message.text())
+    ) {
+      errors.push(message.text());
+    }
+  });
+  await page.emulateMedia({colorScheme: 'dark'});
+  const gate = Promise.withResolvers<void>();
+  let held = false;
+  await page.route(TOPIC_SCRIPT, async route => {
+    held = true;
+    await gate.promise;
+    await route.continue();
+  });
+  try {
+    await page.goto(`/docs/${BRAND_GUIDE}`, {waitUntil: 'domcontentloaded'});
+    const nav = page.getByRole('navigation', {name: 'Astryx navigation'});
+    const toggle = nav.getByRole('button', {name: 'Switch to light mode'});
+    await expectTooltipsLive(page, toggle);
+    expect(held).toBe(true);
+
+    const main = page.locator('#astryx-app-shell-main');
+    const save = main
+      .locator('[data-astryx-theme="soft-studio"]')
+      .getByRole('button', {name: 'Save', exact: true});
+    await expect(save).toHaveCSS('background-color', 'rgb(155, 133, 255)');
+    const cards = await main.locator('.astryx-card').elementHandles();
+    expect(cards).toHaveLength(4);
+    await expect(main.locator('button .lucide-sun:visible')).toHaveCount(3);
+
+    await toggle.click();
+    gate.resolve();
+    await expect(save).toHaveCSS('background-color', 'rgb(91, 60, 196)');
+    await expect(main.locator('button .lucide-moon:visible')).toHaveCount(3);
+    await expect(
+      main.getByRole('button', {name: 'Switch to dark mode'}),
+    ).toHaveCount(3);
+    await save.click();
+    await expect(
+      main.getByText('Changes saved in this example only.'),
+    ).toBeVisible();
+    for (const card of cards) {
+      expect(await card.evaluate(element => element.isConnected)).toBe(true);
+    }
+    expect(errors).toEqual([]);
+  } finally {
+    gate.resolve();
+  }
+});
