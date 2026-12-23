@@ -126,3 +126,60 @@ test('the brand guide keeps its forms when the site mode changes before hydratio
     gate.resolve();
   }
 });
+
+test('an autofill badge beside Billing contact does not replace the guide during hydration', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  const gate = Promise.withResolvers<void>();
+  await page.route('**/_next/**/*.js*', async route => {
+    await gate.promise;
+    await route.continue();
+  });
+  try {
+    await page.goto(`/docs/${BRAND_GUIDE}`, {waitUntil: 'domcontentloaded'});
+    const main = page.locator('#astryx-app-shell-main');
+    await expect(main.getByText('Billing contact', {exact: true})).toHaveCount(
+      2,
+    );
+    const cards = await main.locator('.astryx-card').elementHandles();
+    expect(cards).toHaveLength(4);
+
+    // Password managers can decorate both server HTML and newly added fields.
+    await main.evaluate(root => {
+      let id = 0;
+      function decorate() {
+        for (const input of root.querySelectorAll('input[type="email"]')) {
+          if (input.hasAttribute('data-keeper-lock-id')) {
+            continue;
+          }
+          const lock = document.createElement('keeper-lock');
+          lock.id = `k-${++id}`;
+          input.setAttribute('data-keeper-lock-id', lock.id);
+          input.after(lock);
+        }
+      }
+      decorate();
+      new MutationObserver(decorate).observe(root, {
+        childList: true,
+        subtree: true,
+      });
+    });
+    gate.resolve();
+    const contacts = main.getByRole('textbox', {name: 'Billing contact'});
+    await expect(contacts).toHaveCount(2);
+    await expect(main.locator('input[type="email"] + keeper-lock')).toHaveCount(
+      2,
+    );
+    await contacts.last().fill('team@example.com');
+    await main.getByRole('button', {name: 'Reset', exact: true}).last().click();
+    await expect(contacts.last()).toHaveValue('billing@example.com');
+    for (const card of cards) {
+      expect(await card.evaluate(element => element.isConnected)).toBe(true);
+    }
+    expect(errors).toEqual([]);
+  } finally {
+    gate.resolve();
+  }
+});

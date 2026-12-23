@@ -6,12 +6,13 @@
  * @position The shared form rendered in the branding guide examples.
  */
 
-import {useState} from 'react';
+import {useId, useState, useSyncExternalStore} from 'react';
 import * as stylex from '@stylexjs/stylex';
 import {Badge} from '@astryxdesign/core/Badge';
 import {Banner} from '@astryxdesign/core/Banner';
 import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
+import {Field, inputWrapperStyles} from '@astryxdesign/core/Field';
 import {Heading} from '@astryxdesign/core/Heading';
 import {HStack} from '@astryxdesign/core/HStack';
 import {
@@ -22,13 +23,60 @@ import {StackItem} from '@astryxdesign/core/Stack';
 import {Switch} from '@astryxdesign/core/Switch';
 import {Text} from '@astryxdesign/core/Text';
 import {TextInput} from '@astryxdesign/core/TextInput';
+import {sizeVars} from '@astryxdesign/core/theme/tokens.stylex';
 import {VStack} from '@astryxdesign/core/VStack';
 
 const styles = stylex.create({
   contact: {flexBasis: '10rem'},
+  contactPreview: {
+    minHeight: sizeVars['--size-element-md'],
+    whiteSpace: 'nowrap',
+    overflow: 'hidden',
+  },
 });
 
 const sampleEmail = 'billing@example.com';
+const subscribe = () => () => {};
+
+function BillingContact({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const id = useId();
+  const label = 'Billing contact';
+  // Autofill extensions can insert a sibling next to an email input before
+  // React attaches. Keep the sample visible but mount the editor only after
+  // this field hydrates, even if the page shell is already interactive.
+  const editable = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
+  if (!editable) {
+    return (
+      <Field label={label} inputID={id}>
+        <output
+          id={id}
+          {...stylex.props(inputWrapperStyles.base, styles.contactPreview)}>
+          {value}
+        </output>
+      </Field>
+    );
+  }
+  return (
+    <TextInput
+      id={id}
+      label={label}
+      type="email"
+      autoComplete="off"
+      value={value}
+      onChange={onChange}
+    />
+  );
+}
 
 export function PlanSettingsCard() {
   const [cadence, setCadence] = useState('annual');
@@ -52,9 +100,7 @@ export function PlanSettingsCard() {
         </HStack>
         <HStack gap={3} vAlign="end" wrap="wrap">
           <StackItem size="fill" xstyle={styles.contact}>
-            <TextInput
-              label="Billing contact"
-              type="email"
+            <BillingContact
               value={email}
               onChange={v => {
                 setEmail(v);
